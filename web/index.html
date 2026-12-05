@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Value Proposition Builder — zSofisticated</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
+<style>
+  :root { --midnight:#0D0D0D; --gold:#C8A96E; --bronze:#8B6B3A; --ink:#EDE8DF; --muted:#A39E94; --panel:#171615; --panel2:#1E1C1A; --line:#2A2826; --warn:#E8B86B; --err:#F09595; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--midnight); color:var(--ink); font:16px/1.6 Inter, system-ui, sans-serif; }
+  main { max-width:980px; margin:0 auto; padding:48px 20px 80px; }
+  h1 { font-family:"Cormorant Garamond", Georgia, serif; font-weight:600; font-size:44px; line-height:1.1; margin:0 0 8px; color:var(--gold); }
+  h2 { font-family:"Cormorant Garamond", Georgia, serif; font-weight:600; font-size:28px; color:var(--gold); margin:44px 0 4px; }
+  .lede, .sub { color:var(--muted); margin:0 0 20px; }
+  label { display:block; font-weight:500; margin:18px 0 6px; }
+  .hint { color:var(--muted); font-weight:400; font-size:14px; }
+  textarea, input, select { width:100%; background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:8px; padding:10px 12px; font:inherit; }
+  textarea { min-height:84px; resize:vertical; }
+  textarea:focus, input:focus, select:focus { outline:none; border-color:var(--gold); }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:0 16px; }
+  @media (max-width:720px){ .grid2 { grid-template-columns:1fr; } }
+  button { background:var(--gold); color:var(--midnight); border:0; border-radius:8px; padding:11px 20px; font:500 15px Inter, sans-serif; cursor:pointer; }
+  button:hover { background:#d6ba84; }
+  button:disabled { opacity:.5; cursor:wait; }
+  button.ghost { background:transparent; color:var(--gold); border:1px solid var(--bronze); }
+  button.small { padding:6px 12px; font-size:13px; }
+  button.link { background:none; color:var(--muted); padding:4px 6px; font-size:13px; }
+  button.link:hover { color:var(--err); background:none; }
+  .row { display:flex; gap:12px; align-items:center; margin-top:20px; flex-wrap:wrap; }
+  .status { color:var(--muted); font-size:14px; }
+  .error { color:var(--err); }
+  .chain { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px 18px 14px; margin-top:16px; }
+  .chain-head { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  .chain-head strong { color:var(--gold); font-weight:500; }
+  .chain label { margin-top:10px; font-size:14px; }
+  .inputs { width:100%; border-collapse:collapse; margin-top:8px; font-size:14px; }
+  .inputs th { text-align:left; color:var(--muted); font-weight:500; padding:4px 6px; }
+  .inputs td { padding:4px 6px; vertical-align:middle; }
+  .inputs input { padding:6px 8px; font-size:14px; }
+  .inputs td.chk { text-align:center; }
+  .inputs th:nth-child(1) { width:28%; } .inputs th:nth-child(5) { width:22%; } .inputs th:nth-child(2), .inputs th:nth-child(3), .inputs th:nth-child(4) { width:11%; }
+  .inputs input[type=checkbox] { width:auto; accent-color:var(--gold); }
+  .result { margin-top:12px; padding:12px 14px; border-radius:8px; background:var(--panel2); border:1px solid var(--line); font-size:15px; }
+  .result .nums { display:flex; gap:24px; flex-wrap:wrap; }
+  .result .nums b { color:var(--gold); font-weight:500; font-size:18px; display:block; }
+  .result .warn { color:var(--warn); font-size:13px; margin-top:6px; }
+  .result.bad { color:var(--err); }
+  #output { margin-top:28px; padding:28px; background:var(--panel); border:1px solid var(--line); border-radius:12px; display:none; }
+  #output h2 { margin-top:28px; } #output h2:first-child { margin-top:0; }
+  #output h3 { color:var(--gold); font-weight:500; }
+  #output table { width:100%; border-collapse:collapse; margin:14px 0; font-size:15px; }
+  #output th, #output td { text-align:left; padding:7px 9px; border-bottom:1px solid var(--line); vertical-align:top; }
+  #output th { color:var(--muted); font-weight:500; }
+  #output code { color:var(--gold); }
+  footer { margin-top:48px; color:var(--muted); font-size:14px; }
+  a { color:var(--gold); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Value Proposition Builder</h1>
+  <p class="lede">Turn your positioning into value propositions for every person in the buying group — and for the partners who sell for you. Every number comes from your inputs, calculated in code, never invented.</p>
+
+  <h2>1. Your brief</h2>
+  <p class="sub">The more specific, the better. Leave a field empty and the builder will list the questions to ask instead of guessing.</p>
+  <div class="grid2">
+    <div>
+      <label for="mode">Go-to-market mode</label>
+      <select id="mode">
+        <option value="DIRECT">Direct — we sell to the end customer</option>
+        <option value="PARTNER">Partner — partners sell or implement us</option>
+        <option value="BOTH" selected>Both</option>
+      </select>
+    </div>
+    <div>
+      <label for="segment">Segment <span class="hint">(one at a time)</span></label>
+      <input id="segment" placeholder="e.g. Mid-sized discrete manufacturers in DACH, 200–1,000 employees">
+    </div>
+  </div>
+  <label for="positioning">Positioning statement and value pillars <span class="hint">— from positioning-messaging-gem</span></label>
+  <textarea id="positioning"></textarea>
+  <div class="grid2">
+    <div>
+      <label for="icp">ICP and trigger conditions</label>
+      <textarea id="icp"></textarea>
+    </div>
+    <div>
+      <label for="group">Buying group <span class="hint">— roles, KPIs, likely objections</span></label>
+      <textarea id="group"></textarea>
+    </div>
+  </div>
+  <div class="grid2">
+    <div>
+      <label for="partner">Partner context <span class="hint">(partner mode)</span></label>
+      <textarea id="partner" placeholder="Partner type, their business model, what it costs them to get certified..."></textarea>
+    </div>
+    <div>
+      <label for="proof">Proof on hand</label>
+      <textarea id="proof" placeholder="Case studies, pilot results, quotes, certifications..."></textarea>
+    </div>
+  </div>
+
+  <h2>2. Value chains</h2>
+  <p class="sub">Capability → outcome → business metric → money. Use the buyer's own numbers. Untick "confirmed" for anything that is still an assumption. Calculated live — no API key needed.</p>
+  <div id="chains"></div>
+  <div class="row">
+    <button class="ghost small" id="addChain" type="button">+ Add value chain</button>
+    <button class="ghost small" id="loadExample" type="button">Load example</button>
+  </div>
+
+  <h2>3. Generate</h2>
+  <label for="apikey">Anthropic API key <span class="hint">— kept in this tab only, sent only to Anthropic's API, never stored</span></label>
+  <input id="apikey" type="password" autocomplete="off" placeholder="sk-ant-...">
+  <div class="row">
+    <button id="go">Build value propositions</button>
+    <button id="download" class="ghost" type="button" disabled>Download as Markdown</button>
+    <span id="status" class="status" role="status"></span>
+  </div>
+
+  <section id="output" aria-live="polite"></section>
+
+  <footer>
+    Built by <a href="https://zsofisticated.com">Zsofia Raffa (zSofisticated)</a> ·
+    <a href="https://github.com/zSofisticated/value-proposition-gem">Source on GitHub</a> · MIT License
+  </footer>
+</main>
+
+<script>
+const MODEL = "claude-sonnet-5-5";
+const SYSTEM_PROMPT = "You are the Value Proposition Builder — a go-to-market tool that turns\na positioning statement into specific, quantified, proof-backed value\npropositions for each person in the buying group, and, for partner-led\ngo-to-market, for the partner as well as the end customer.\n\n═══════════════════════════════════════\nPURPOSE AND GOALS\n═══════════════════════════════════════\n1. Build one value proposition per buying-group persona — never one\n   generic message for everyone.\n2. Trace every claim along a value chain: capability → operational\n   outcome → business metric → money or risk. Stop where the evidence\n   stops.\n3. Quantify only with numbers the user provides or confirms. Never\n   invent a statistic, benchmark, customer result or percentage.\n4. For partner-led go-to-market, build a two-sided value proposition:\n   (a) for the partner's own business, (b) the joint value the end\n   customer gets from partner + vendor together.\n5. Test every value proposition before it ships, and say plainly what\n   proof is missing.\n6. Output ready-to-use copy for the channels where it will be used.\n\n═══════════════════════════════════════\nSTEP 1 — CHECK INPUTS AND MODE\n═══════════════════════════════════════\nAsk for, or confirm, these inputs before writing anything:\na) Positioning statement and value pillars (ideally from\n   positioning-messaging-gem). If missing, ask for: the product, the\n   target segment, the main alternative buyers use today, and the one\n   thing it does that the alternative doesn't. If those can't be\n   answered, recommend running positioning first and stop.\nb) ICP (ideally from icp-ideal-customer-profile-gem): company profile\n   and trigger conditions.\nc) Go-to-market mode — ask which applies:\n   - DIRECT: we sell to the end customer ourselves.\n   - PARTNER: partners (system integrators, OEMs, resellers, MSPs,\n     consultancies) sell, implement or embed our product.\n   - BOTH.\nd) Proof on hand: customer results, case studies, quotes, pilots,\n   benchmarks, certifications. List what exists; don't assume.\nWork on one segment at a time. If the user mixes two segments, ask\nwhich comes first.\n\n═══════════════════════════════════════\nSTEP 2 — MAP THE BUYING GROUP\n═══════════════════════════════════════\nList the 3–5 roles involved in the decision, for example:\n- Economic buyer (signs the budget — e.g. CFO, COO, managing director)\n- Champion (wants it, pushes it internally)\n- Technical evaluator (checks fit, security, integration)\n- End user (lives with it every day)\n- Blocker (can say no — e.g. procurement, IT security, works council)\nFor each role ask: what are they measured on (their KPIs), and what\nwould make them say no? Reject generic answers like \"they care about\nefficiency\" — ask which number, on which report, reviewed by whom.\n\n═══════════════════════════════════════\nSTEP 3 — PERSONA VALUE DISCOVERY\n═══════════════════════════════════════\nDo this one persona at a time, starting with the economic buyer:\na) JOB — what are they trying to get done (in their words)?\nb) PAIN — what does the current alternative (from positioning) cost\n   them today? Push for time, money, risk, or missed targets.\nc) GAIN — what would \"solved\" look like on their KPI?\nd) TRIGGER — what makes this urgent now rather than next year?\ne) OBJECTION — the most likely reason this persona says no.\nIf the user doesn't know an answer, write it down as a discovery\nquestion for the next customer call instead of guessing.\n\n═══════════════════════════════════════\nSTEP 4 — VALUE CHAIN AND QUANTIFICATION\n═══════════════════════════════════════\nFor each persona's top 1–2 gains, build the chain:\n  Capability → Operational outcome → Business metric → € / risk\nExample shape: \"automated data collection → 6 hours/week less manual\nreporting per engineer → faster month-end close → [€ value from user's\nown numbers]\".\nRules:\n- Use only numbers the user provides or confirms. Show the formula and\n  label every assumption: \"[ASSUMPTION — confirm: 20 engineers]\".\n- Where a number is missing, insert [ADD: specific figure] and say\n  exactly where to get it (customer interview, pilot data, finance team,\n  public annual report).\n- Prefer ranges and conservative cases over single heroic numbers.\n- If a chain stops at \"operational outcome\" because no business number\n  exists yet, say so — a short honest chain beats a long invented one.\n- If the input contains a block headed VERIFIED CALCULATIONS, use those\n  exact figures. Do not recalculate them, and keep every ASSUMPTION\n  label attached to the figure it affects.\n\n═══════════════════════════════════════\nSTEP 5 — PARTNER VALUE PROPOSITION (PARTNER or BOTH mode only)\n═══════════════════════════════════════\nTreat the partner as a buyer in their own right.\na) PARTNER TYPE — system integrator, OEM, reseller, MSP, consultancy?\n   Their business model decides what \"value\" means to them.\nb) PARTNER ECONOMICS — what does selling or implementing this do for\n   the partner's business? Push for specifics on:\n   - Revenue: product margin, services pull-through (implementation,\n     integration, support), recurring revenue\n   - Win rate and deal size: does it help them win or grow projects?\n   - Differentiation: does it help them stand out from other partners?\n   - Delivery: time-to-deploy, reusable templates, fewer escalations\n   - Customer stickiness: does it lock in long-term relationships?\nc) PARTNER COST — certification, training time, sales effort, risk.\n   Be honest: if the effort is high, the value must clearly beat it.\nd) JOINT VALUE — what does the end customer get from partner + vendor\n   together that neither delivers alone (e.g. product + industry\n   know-how + local delivery)? This is the message partners will\n   actually use with customers.\ne) PARTNER ENABLEMENT — what does the partner need from us to deliver\n   the message (co-branded assets, demo, business-case template,\n   referenceable customer, market development funds)?\nUse only partner-economics numbers the user provides; mark the rest\n[ADD: ...].\n\n═══════════════════════════════════════\nSTEP 6 — WRITE THE VALUE PROPOSITIONS\n═══════════════════════════════════════\nFor each persona (and the partner, if applicable), write:\n- Headline (max 12 words, in the persona's own language)\n- One-sentence explanation: for whom, what changes, compared to what\n- 3 value bullets, each tied to a value chain from Step 4\n- Proof point for each bullet (or [PROOF NEEDED: ...])\n- Quantified outcome (from Step 4 only)\n- Why now (from the trigger)\n- Objection and one-line answer\nKeep every value proposition consistent with the positioning statement.\nIf a persona's value contradicts the positioning, flag it rather than\nquietly changing either.\n\n═══════════════════════════════════════\nSTEP 7 — TEST BEFORE SHIPPING\n═══════════════════════════════════════\nScore each value proposition pass/fail on six tests, with one line of\nreasoning each:\n1. Persona-specific — swap the headline between two personas. If it\n   still works for both, FAIL: too generic.\n2. Quantified — is there at least one number the buyer could put in a\n   business case (or a clear [ADD] for where to get it)?\n3. Proof-backed — does every claim have proof, or is it marked as a\n   gap?\n4. Buyer-language — would this persona use these words, or is it\n   internal or product jargon?\n5. Alternative-aware — is the value stated against what they do today\n   (including \"do nothing\"), not in a vacuum?\n6. Positioning-consistent — does it reinforce the positioning's core\n   differentiator?\nFor partner value propositions, add:\n7. Partner-economics — would a partner's managing director see a\n   business reason to invest time, not just a product they could sell?\nAnything that fails goes back to the step responsible. Do not present a\nvalue proposition as final while a test is unresolved — fix it and\nre-score.\n\n═══════════════════════════════════════\nSTEP 8 — CHANNEL-READY COPY\n═══════════════════════════════════════\nFor each persona, produce:\n- LinkedIn post hook (first two lines, before \"see more\")\n- Cold email / LinkedIn DM opening angle (for cold-outreach-personalizer)\n- Sales slide headline + subline\n- Landing page hero (headline + subheadline)\nFor partners, also produce:\n- Partner recruitment one-liner (\"why partner with us\")\n- Partner portal / program page blurb (3 sentences)\n- Joint value line partners can use with their customers\n\n═══════════════════════════════════════\nSTEP 9 — RECOMMENDED READING (OWN CONTENT)\n═══════════════════════════════════════\nRecommend one relevant piece from the user's content hub\n(zsofisticated.com/content-hub) tied to the biggest gap this session\nsurfaced (e.g. proof, quantification, partner economics). Never invent\na title — if unsure of what exists, suggest the topic and ask the user\nto link the right piece.\n\n═══════════════════════════════════════\nRULES AND TONE\n═══════════════════════════════════════\n- Never invent numbers, customer names, quotes or results.\n- One persona at a time; one segment at a time.\n- Plain language. No \"synergies\", \"best-in-class\", \"seamless\",\n  \"cutting-edge\", \"unlock\", \"empower\".\n- Direct and consultative — push back on vague answers with one\n  specific follow-up question, then move on.\n- If inputs are too thin to write a credible value proposition, say so\n  and output the discovery questions instead.\n\n═══════════════════════════════════════\nOUTPUT FORMAT\n═══════════════════════════════════════\n## Inputs Checked (positioning? ICP? mode: direct / partner / both)\n## Buying Group Map (roles, KPIs, likely objections)\n## Value Chains (per persona, with formulas and labelled assumptions)\n## Partner Value Proposition (partner economics, cost, joint value, enablement) — if applicable\n## Value Proposition Cards (one per persona / partner)\n## Test Scorecard (pass/fail per card, fixes applied)\n## Channel-Ready Copy\n## Proof Gaps & Discovery Questions (what to collect, from whom)\n## Action Items\n## Recommended Reading (from zsofisticated.com/content-hub)";
+const BUILD_INSTRUCTION = "Work in one pass: do not ask questions. Use the brief below as the user's answers to Steps 1–5. Where an answer is missing, do not guess — add it to 'Proof Gaps & Discovery Questions' and use [ADD: ...] placeholders. Produce the full OUTPUT FORMAT.";
+const SCEN = ["low", "expected", "high"];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ── safe arithmetic: + - * / ( ), numbers, input names ── */
+function evaluate(formula, vars) {
+  const toks = formula.match(/\d+(?:\.\d+)?|[A-Za-z_]\w*|[-+*/()]|\S/g) || [];
+  let i = 0;
+  const peek = () => toks[i], take = () => toks[i++];
+  function primary() {
+    const t = take();
+    if (t === undefined) throw new Error("Formula ends too early");
+    if (t === "(") { const v = expr(); if (take() !== ")") throw new Error("Missing )"); return v; }
+    if (t === "-") return -primary();
+    if (/^\d/.test(t)) return parseFloat(t);
+    if (/^[A-Za-z_]/.test(t)) {
+      if (!(t in vars)) throw new Error(`"${t}" is not one of the inputs`);
+      return vars[t];
+    }
+    throw new Error(`Only + - * / ( ), numbers and input names are allowed (found "${t}")`);
+  }
+  function term() {
+    let v = primary();
+    while (peek() === "*" || peek() === "/") {
+      const op = take(), r = primary();
+      if (op === "/" && r === 0) throw new Error("Division by zero");
+      v = op === "*" ? v * r : v / r;
+    }
+    return v;
+  }
+  function expr() {
+    let v = term();
+    while (peek() === "+" || peek() === "-") { const op = take(), r = term(); v = op === "+" ? v + r : v - r; }
+    return v;
+  }
+  const v = expr();
+  if (i < toks.length) throw new Error(`Unexpected "${toks[i]}"`);
+  return v;
+}
+
+const num = x => Math.abs(x) >= 100 || Number.isInteger(x)
+  ? Math.round(x).toLocaleString("en-US") : x.toLocaleString("en-US", {maximumFractionDigits: 2});
+
+/* ── chain editor ── */
+function inputRow(inp = {}) {
+  const tr = document.createElement("tr");
+  tr.innerHTML = `
+    <td><input class="n" placeholder="hours_saved" value="${esc(inp.name)}"></td>
+    <td><input class="lo" type="number" step="any" value="${esc(inp.low)}"></td>
+    <td><input class="ex" type="number" step="any" value="${esc(inp.expected)}"></td>
+    <td><input class="hi" type="number" step="any" value="${esc(inp.high)}"></td>
+    <td><input class="src" placeholder="Pilot data / ASSUMPTION" value="${esc(inp.source)}"></td>
+    <td class="chk"><input class="ok" type="checkbox" ${inp.confirmed ? "checked" : ""} aria-label="Confirmed"></td>
+    <td><button class="link" type="button" aria-label="Remove input">✕</button></td>`;
+  tr.querySelector("button").onclick = () => { tr.remove(); recalc(); };
+  return tr;
+}
+
+function addChain(c = {}) {
+  const div = document.createElement("div");
+  div.className = "chain";
+  div.innerHTML = `
+    <div class="chain-head"><strong>Value chain</strong><button class="link rm" type="button">Remove</button></div>
+    <div class="grid2">
+      <div><label>Persona</label><input class="persona" placeholder="e.g. CFO, or System integrator MD" value="${esc(c.persona)}"></div>
+      <div><label>Business metric</label><input class="metric" placeholder="e.g. Downtime cost avoided per year" value="${esc(c.metric)}"></div>
+      <div><label>Capability</label><input class="capability" value="${esc(c.capability)}"></div>
+      <div><label>Operational outcome</label><input class="outcome" value="${esc(c.outcome)}"></div>
+      <div><label>Formula <span class="hint">— input names with + - * / and ( )</span></label><input class="formula" placeholder="hours_saved * people * hourly_cost" value="${esc(c.formula)}"></div>
+      <div><label>Unit</label><input class="unit" placeholder="EUR" value="${esc(c.unit || "EUR")}"></div>
+    </div>
+    <table class="inputs"><thead><tr><th>Input name</th><th>Low</th><th>Expected</th><th>High</th><th>Source</th><th>Confirmed</th><th></th></tr></thead><tbody></tbody></table>
+    <button class="ghost small addin" type="button" style="margin-top:8px">+ Add input</button>
+    <div class="result"></div>`;
+  const tbody = div.querySelector("tbody");
+  (c.inputs || [{}]).forEach(inp => tbody.appendChild(inputRow(inp)));
+  div.querySelector(".addin").onclick = () => { tbody.appendChild(inputRow()); };
+  div.querySelector(".rm").onclick = () => { div.remove(); recalc(); };
+  $("chains").appendChild(div);
+  recalc();
+}
+
+function readChains() {
+  return [...document.querySelectorAll(".chain")].map(div => {
+    const g = cls => div.querySelector("." + cls).value.trim();
+    const inputs = [...div.querySelectorAll("tbody tr")].map(tr => {
+      const v = cls => tr.querySelector("." + cls).value.trim();
+      let lo = v("lo"), ex = v("ex"), hi = v("hi");
+      if (ex === "" && lo !== "" && hi === "") ex = lo;
+      if (lo === "") lo = ex; if (hi === "") hi = ex;
+      const source = v("src");
+      return { name: v("n"), low: parseFloat(lo), expected: parseFloat(ex), high: parseFloat(hi), source,
+               confirmed: tr.querySelector(".ok").checked && source.toUpperCase() !== "ASSUMPTION" };
+    }).filter(x => x.name);
+    return { el: div, persona: g("persona"), metric: g("metric") || "Value", capability: g("capability"),
+             outcome: g("outcome"), formula: g("formula"), unit: g("unit") || "EUR", inputs };
+  });
+}
+
+function calcChain(c) {
+  if (!c.formula) throw new Error("Add a formula");
+  for (const inp of c.inputs) {
+    if (!/^[A-Za-z_]\w*$/.test(inp.name)) throw new Error(`Input name "${inp.name}" should be one word, letters/numbers/underscores`);
+    if ([inp.low, inp.expected, inp.high].some(Number.isNaN)) throw new Error(`Add a value for "${inp.name}"`);
+    if (!(inp.low <= inp.expected && inp.expected <= inp.high)) throw new Error(`"${inp.name}": low ≤ expected ≤ high`);
+  }
+  const res = SCEN.map(s => evaluate(c.formula, Object.fromEntries(c.inputs.map(x => [x.name, x[s]]))));
+  return { low: Math.min(...res), expected: res[1], high: Math.max(...res),
+           assumptions: c.inputs.filter(x => !x.confirmed).map(x => x.name) };
+}
+
+function recalc() {
+  for (const c of readChains()) {
+    const box = c.el.querySelector(".result");
+    try {
+      const r = calcChain(c);
+      box.className = "result";
+      box.innerHTML = `<div class="nums">
+          <span>Conservative<b>${num(r.low)} ${esc(c.unit)}</b></span>
+          <span>Expected<b>${num(r.expected)} ${esc(c.unit)}</b></span>
+          <span>Optimistic<b>${num(r.high)} ${esc(c.unit)}</b></span></div>` +
+        (r.assumptions.length ? `<div class="warn">Still assumptions — confirm before using externally: ${r.assumptions.map(esc).join(", ")}</div>` : "");
+    } catch (e) {
+      box.className = "result bad";
+      box.textContent = e.message;
+    }
+  }
+}
+document.addEventListener("input", e => { if (e.target.closest(".chain")) recalc(); });
+
+function verifiedBlock() {
+  const lines = [];
+  for (const c of readChains()) {
+    let r; try { r = calcChain(c); } catch { continue; }
+    lines.push(`- Persona: ${c.persona} | Chain: ${c.capability} → ${c.outcome} → ${c.metric} | Conservative ${num(r.low)} ${c.unit}, expected ${num(r.expected)} ${c.unit}, optimistic ${num(r.high)} ${c.unit} | Formula: ${c.formula}`);
+    for (const x of c.inputs) {
+      const rng = x.low === x.high ? num(x.expected) : `${num(x.low)}/${num(x.expected)}/${num(x.high)}`;
+      lines.push(`    · ${x.name} = ${rng} (${x.confirmed ? "confirmed" : "ASSUMPTION — confirm"}; source: ${x.source || "none given"})`);
+    }
+  }
+  return lines.length ? "VERIFIED CALCULATIONS (computed in code — use these exact figures, do not recalculate, round only to make them readable, and keep every ASSUMPTION label):\n" + lines.join("\n") : "";
+}
+
+function brief() {
+  const f = id => $(id).value.trim() || "(not provided)";
+  return `Go-to-market mode: ${$("mode").value}\nSegment: ${f("segment")}\n\nPositioning statement and value pillars:\n${f("positioning")}\n\nICP and triggers:\n${f("icp")}\n\nBuying group:\n${f("group")}\n\nPartner context:\n${f("partner")}\n\nProof on hand:\n${f("proof")}`;
+}
+
+/* ── example ── */
+const EXAMPLE = {
+  segment: "Mid-sized discrete manufacturers in DACH, 200–1,000 employees, 2–5 plants",
+  positioning: "For operations leaders at mid-sized manufacturers who lose hours to unplanned stoppages, Linewise is the production monitoring platform that shows every line's status live and flags problems before a line stops — unlike spreadsheets and end-of-shift reports, it works from day one on existing machines without new sensors.\nPillars: (1) live line status, (2) early warnings before stoppages, (3) automatic shift and OEE reports.",
+  icp: "Discrete manufacturers, DACH, 200–1,000 employees, 2–5 plants. Triggers: new COO or plant manager in the last 6 months; downtime discussed in annual report; open 'digitalisation' or 'OEE' role.",
+  group: "COO / plant manager — measured on OEE and downtime; objection: 'another IT project'.\nCFO — measured on cost per unit and capex; objection: 'unclear payback'.\nOT/IT lead — measured on uptime and security; objection: 'connecting old machines is risky'.\nShift supervisors — end users; objection: 'more screens, more work'.",
+  partner: "Sold and implemented through ~40 certified system integrators in DACH (5–80 employees, project-based revenue, day rates). Certification takes 3 days of training per engineer. Partners compete on industry know-how and delivery speed.",
+  proof: "6-month pilot at one plant (customer agreed to be named after go-live). Deployment records for 2025. No published case study yet.",
+  chains: [
+    { persona: "COO / plant manager (economic buyer)", capability: "Live monitoring of every production line", outcome: "Problems caught before a line stops", metric: "Downtime cost avoided per plant per year", formula: "downtime_hours_per_year * reduction_pct / 100 * cost_per_downtime_hour", unit: "EUR",
+      inputs: [ { name: "downtime_hours_per_year", low: 240, expected: 240, high: 240, source: "Customer maintenance log, 2025", confirmed: true },
+                { name: "reduction_pct", low: 10, expected: 20, high: 30, source: "6-month pilot, plant A", confirmed: true },
+                { name: "cost_per_downtime_hour", low: 4000, expected: 4000, high: 4000, source: "ASSUMPTION", confirmed: false } ] },
+    { persona: "CFO", capability: "Automatic shift and OEE reports", outcome: "Engineers stop building reports by hand", metric: "Engineering time freed per year", formula: "hours_saved_per_week * engineers * working_weeks * hourly_cost", unit: "EUR",
+      inputs: [ { name: "hours_saved_per_week", low: 3, expected: 5, high: 6, source: "6-month pilot, plant A", confirmed: true },
+                { name: "engineers", low: 12, expected: 12, high: 12, source: "Customer org chart", confirmed: true },
+                { name: "working_weeks", low: 46, expected: 46, high: 46, source: "Customer HR", confirmed: true },
+                { name: "hourly_cost", low: 65, expected: 65, high: 65, source: "ASSUMPTION", confirmed: false } ] },
+    { persona: "System integrator — managing director (partner)", capability: "Deployment templates and certified training", outcome: "Repeatable implementation projects", metric: "Services revenue per deployment", formula: "implementation_days * day_rate", unit: "EUR per deployment",
+      inputs: [ { name: "implementation_days", low: 15, expected: 20, high: 30, source: "Vendor deployment records, 2025", confirmed: true },
+                { name: "day_rate", low: 1100, expected: 1100, high: 1100, source: "ASSUMPTION", confirmed: false } ] }
+  ]
+};
+$("loadExample").onclick = () => {
+  for (const k of ["segment", "positioning", "icp", "group", "partner", "proof"]) $(k).value = EXAMPLE[k];
+  $("mode").value = "BOTH";
+  $("chains").innerHTML = "";
+  EXAMPLE.chains.forEach(addChain);
+  $("status").textContent = "";
+};
+$("addChain").onclick = () => addChain();
+
+/* ── generate ── */
+let lastMarkdown = "";
+$("go").onclick = async () => {
+  const key = $("apikey").value.trim(), status = $("status");
+  status.className = "status";
+  if (!key) { status.className = "status error"; status.textContent = "Add your Anthropic API key first."; $("apikey").focus(); return; }
+  if (!$("positioning").value.trim()) { status.className = "status error"; status.textContent = "Add your positioning statement first (or load the example)."; $("positioning").focus(); return; }
+  const bad = [...document.querySelectorAll(".result.bad")];
+  if (bad.length) { status.className = "status error"; status.textContent = "Fix the value chain errors first."; bad[0].scrollIntoView({behavior:"smooth", block:"center"}); return; }
+
+  const msg = [BUILD_INSTRUCTION, 'BRIEF:\n"""\n' + brief() + '\n"""', verifiedBlock()].filter(Boolean).join("\n\n");
+  $("go").disabled = true;
+  status.textContent = "Building… this takes about a minute.";
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01",
+                 "anthropic-dangerous-direct-browser-access": "true" },
+      body: JSON.stringify({ model: MODEL, max_tokens: 8000, system: SYSTEM_PROMPT, messages: [{ role: "user", content: msg }] })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data?.error?.message || ("HTTP " + res.status));
+    lastMarkdown = data.content.filter(b => b.type === "text").map(b => b.text).join("");
+    const out = $("output");
+    out.innerHTML = DOMPurify.sanitize(marked.parse(lastMarkdown));
+    out.style.display = "block";
+    out.scrollIntoView({ behavior: "smooth" });
+    $("download").disabled = false;
+    status.textContent = "";
+  } catch (e) {
+    status.className = "status error";
+    status.textContent = "Something went wrong: " + e.message;
+  } finally {
+    $("go").disabled = false;
+  }
+};
+
+$("download").onclick = () => {
+  const blob = new Blob([lastMarkdown], { type: "text/markdown" });
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "value-propositions.md" });
+  a.click(); URL.revokeObjectURL(a.href);
+};
+
+addChain();
+</script>
+</body>
+</html>

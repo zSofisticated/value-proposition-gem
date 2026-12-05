@@ -1,0 +1,42 @@
+{
+  "currency": "EUR",
+  "chains": [
+    {
+      "persona": "COO / plant manager (economic buyer)",
+      "capability": "Live monitoring of every production line",
+      "outcome": "Problems caught before a line stops",
+      "metric": "Downtime cost avoided per plant per year",
+      "formula": "downtime_hours_per_year * reduction_pct / 100 * cost_per_downtime_hour",
+      "inputs": {
+        "downtime_hours_per_year": {"value": 240, "source": "Customer maintenance log, 2025", "confirmed": true},
+        "reduction_pct": {"low": 10, "expected": 20, "high": 30, "source": "6-month pilot, plant A", "confirmed": true},
+        "cost_per_downtime_hour": {"value": 4000, "source": "ASSUMPTION", "confirmed": false}
+      }
+    },
+    {
+      "persona": "CFO",
+      "capability": "Automatic shift and OEE reports",
+      "outcome": "Engineers stop building reports by hand",
+      "metric": "Engineering time freed per year",
+      "formula": "hours_saved_per_week * engineers * working_weeks * hourly_cost",
+      "inputs": {
+        "hours_saved_per_week": {"low": 3, "expected": 5, "high": 6, "source": "6-month pilot, plant A", "confirmed": true},
+        "engineers": {"value": 12, "source": "Customer org chart", "confirmed": true},
+        "working_weeks": {"value": 46, "source": "Customer HR", "confirmed": true},
+        "hourly_cost": {"value": 65, "source": "ASSUMPTION", "confirmed": false}
+      }
+    },
+    {
+      "persona": "System integrator — managing director (partner)",
+      "capability": "Deployment templates and certified training",
+      "outcome": "Repeatable implementation projects",
+      "metric": "Services revenue per deployment",
+      "unit": "EUR per deployment",
+      "formula": "implementation_days * day_rate",
+      "inputs": {
+        "implementation_days": {"low": 15, "expected": 20, "high": 30, "source": "Vendor deployment records, 2025", "confirmed": true},
+        "day_rate": {"value": 1100, "source": "ASSUMPTION", "confirmed": false}
+      }
+    }
+  ]
+}
